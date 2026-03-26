@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>GRIND</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --card: #111111;
+    --card2: #181818;
+    --border: #222222;
+    --accent: #c8f135;
+    --accent2: #ff4d4d;
+    --text: #f0f0f0;
+    --muted: #555;
+    --muted2: #333;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    max-width: 430px;
+    margin: 0 auto;
+    padding-bottom: 80px;
+  }
+
+  header {
+    padding: 28px 20px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    letter-spacing: 4px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .date-chip {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding-bottom: 6px;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    padding: 20px 20px 0;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .tab.active {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+  }
+
+  /* PAGES */
+  .page { display: none; padding: 16px 20px; }
+  .page.active { display: block; }
+
+  /* PLAN PAGE */
+  .day-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+
+  .day-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .day-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+  }
+
+  .day-tag {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: var(--muted2);
+    color: var(--muted);
+  }
+
+  .day-tag.push { background: #1a1a2e; color: #7b7bff; }
+  .day-tag.pull { background: #1a2e1a; color: #7bff7b; }
+  .day-tag.legs { background: #2e1a1a; color: #ff7b7b; }
+  .day-tag.rest { background: var(--muted2); color: var(--muted); }
+  .day-tag.full { background: #2e2a1a; color: #ffd47b; }
+
+  .day-body {
+    display: none;
+    padding: 0 16px 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .day-body.open { display: block; }
+
+  .exercise-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .exercise-row:last-child { border-bottom: none; }
+
+  .ex-name {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .ex-target {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .ex-sets {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+
+  /* LOG PAGE */
+  .log-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .log-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 2px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .btn-secondary {
+    background: var(--card2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-danger {
+    background: transparent;
+    color: var(--accent2);
+    border: 1px solid var(--accent2);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* LOG FORM */
+  .log-form {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  .form-row {
+    margin-bottom: 12px;
+  }
+
+  .form-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .form-input, .form-select {
+    width: 100%;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .form-input:focus, .form-select:focus {
+    border-color: var(--accent);
+  }
+
+  .form-select option { background: var(--card2); }
+
+  .sets-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+
+  .set-input-group {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px;
+    text-align: center;
+  }
+
+  .set-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .set-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+    outline: none;
+  }
+
+  .add-set-btn {
+    width: 100%;
+    background: transparent;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: all 0.2s;
+  }
+
+  .add-set-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .form-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  /* LOG ENTRIES */
+  .log-entry {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+
+  .entry-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+
+  .entry-exercise {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 1px;
+  }
+
+  .entry-date {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .entry-sets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .set-pill {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .set-pill span { color: var(--accent); }
+
+  .entry-notes {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+    font-style: italic;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .stat-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+
+  .stat-lbl {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 2px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .empty-icon {
+    font-size: 36px;
+    margin-bottom: 12px;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 100;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px 20px 0 0;
+    padding: 24px 20px;
+    width: 100%;
+    max-width: 430px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+  }
+
+  .chevron {
+    font-size: 18px;
+    color: var(--muted);
+    transition: transform 0.2s;
+  }
+
+  .chevron.open { transform: rotate(180deg); }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin: 20px 0 10px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">GRIND</div>
+  <div class="date-chip" id="todayDate"></div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('plan')">Plan</button>
+  <button class="tab" onclick="switchTab('log')">Log</button>
+  <button class="tab" onclick="switchTab('history')">History</button>
+</div>
+
+<!-- PLAN PAGE -->
+<div class="page active" id="page-plan">
+  <p class="section-label">Weekly Split</p>
+
+  <div class="day-card">
+    <div class="day-header" onclick="toggleDay(this)">
+      <div><div class="day-name">Monday</div></div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="day-tag rest">Rest</span>
+        <span class="chevron">▾</span>
+      </div>
+    </div>
+    <div class="day-body">
+      <div class="exercise-row"><div><div class="ex-name">Full Rest</div><div class="ex-target">Recovery day</div></div><div class="ex-sets">—</div></div>
+    </div>
+  </div>
+
+  <div class="day-card">
+    <div class="day-header" onclick="toggleDay(this)">
+      <div><div class="day-name">Tuesday</div></div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="day-tag push">Push</span>
+        <span class="chevron">▾</span>
+      </div>
+    </div>
+    <div class="day-body">
+      <div class="exercise-row"><div><div class="ex-name">Bench Press</div><div class="ex-target">Chest — compound</div></div><div class="ex-sets">4×8</div></div>
+      <div class="exercise-row"><div><div class="ex-name">Incline Dumbbell Press</div><div class="ex-target">Upper chest</div></div><div class="ex-sets">3×10</div></div>
+      <div class="exercise-row"><div><div class="ex-name">Overhead Press</div><div class="ex-target">Shoulders</div></div><div class="ex-sets">3×8</div></div>
+      <div class="exercise-row"><div><div class="ex-name">Lateral Raises</div><div class="ex-target">Side delts</div></div><div class="ex-sets">4×15</div></div>
+      <div class="exercise-row"><div><div class="ex-name">Tricep Pushdown</div><div class="ex-target">Triceps</div></div><div class="ex-sets">3×12</div></div>
+    </div>
+  </div>
+
+  <div class="day-card">
+    <div class="day-header" onclick="toggleDay(this)">
+      <div><div class="day-name">Wednesday</div></div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="day-tag rest">Rest</span>
+        <span class="chevron">▾</span>
+      </div>
+    </div>
+    <div class="day-body">
+      <div class="exercise-row"><div><div class="ex-name">Active Recovery</div><div class="ex-target">Light walk, stretch, mobility</div></div><div class="ex-sets">—</div></div>
+    </div>
+  </div>
+
+  <div class="day-card">
+    <div class="day-header" onclick="toggleDay(this)">
+      <div><div class="day-name">Thursday</div></div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="day-tag pull">Pull</span>
+        <span class="chevron">▾</span>
+      </div>
+    </div>
+    <div class="day-body">
+      <div class="exercise-row"><div><div class="ex-name">Deadlift</div><div class="ex-target">Back — compound</div></div><div class="ex-sets">4×5</div></div>
+      <div class="exercise-row"><div><div class="ex-name">Pull Ups</div><div class="ex-target">Lats</div></div><div class="ex-sets">4×8</div></div>
+      <div class="exercise-row"><div><div class="ex-name">Barbell Row</div><div class="ex-target">Mid back</div></div><div class="ex-sets">3×10</div></div>
+      <div class="exercise-row"><div><div class="ex-name">Face Pulls</div><div class="ex-target">Rear delts</div></div><div class="ex-sets">3×15</div></div>
+      <div class="exercise-row"><div><div class="ex-name">Bicep Curls</div><div class="ex-target">Biceps</div></div><div class="ex-sets">3×12</div></div>
+    </div>
+  </div>
+
+  <div class="day-card">
+    <div class="day-header" onclick="toggleDay(this)">
+      <div><div class="day-name">Friday</div></div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="day-tag legs">Legs</span>
+        <span class="chevron">▾</span>
+      </div>
+    </div>
+    <div class="day-body">
+      <div class="exercise-row"><div><div class="ex-name">Squat</div><div class="ex-target">Quads — compound</div></div><div class="ex-sets">4×6</div></div>
+      <div class="exercise-row"><div><div class="ex-name">Romanian Deadlift</div><div class="ex-target">Hamstrings</div></div><div class="ex-sets">3×10</div></div>
+      <div class="exercise-row"><div><div class="ex-name">Leg Press</div><div class="ex-target">Quads</div></div><div class="ex-sets">3×12</div></div>
+      <div class="exercise-row"><div><div class="ex-name">Leg Curl</div><div class="ex-target">Hamstrings</div></div><div class="ex-sets">3×12</div></div>
+      <div class="exercise-row"><div><div class="ex-name">Calf Raises</div><div class="ex-target">Calves</div></div><div class="ex-sets">4×20</div></div>
+    </div>
+  </div>
+
+  <div class="day-card">
+    <div class="day-header" onclick="toggleDay(this)">
+      <div><div class="day-name">Saturday</div></div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="day-tag push">Push</span>
+        <span class="chevron">▾</span>
+      </div>
+    </div>
+    <div class="day-body">
+      <div class="exercise-row"><div><div class="ex-name">Dumbbell Press</div><div class="ex-target">Chest variation</div></div><div class="ex-sets">4×10</div></div>
+      <div class="exercise-row"><div><div class="ex-name">Cable Fly</div><div class="ex-target">Chest isolation</div></div><div class="ex-sets">3×15</div></div>
+      <div class="exercise-row"><div><div class="ex-name">Arnold Press</div><div class="ex-target">Shoulders</div></div><div class="ex-sets">3×10</div></div>
+      <div class="exercise-row"><div><div class="ex-name">Skull Crushers</div><div class="ex-target">Triceps</div></div><div class="ex-sets">3×12</div></div>
+    </div>
+  </div>
+
+  <div class="day-card">
+    <div class="day-header" onclick="toggleDay(this)">
+      <div><div class="day-name">Sunday</div></div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="day-tag pull">Pull</span>
+        <span class="chevron">▾</span>
+      </div>
+    </div>
+    <div class="day-body">
+      <div class="exercise-row"><div><div class="ex-name">Weighted Pull Ups</div><div class="ex-target">Lats</div></div><div class="ex-sets">4×6</div></div>
+      <div class="exercise-row"><div><div class="ex-name">Cable Row</div><div class="ex-target">Mid back</div></div><div class="ex-sets">3×12</div></div>
+      <div class="exercise-row"><div><div class="ex-name">Hammer Curls</div><div class="ex-target">Biceps/brachialis</div></div><div class="ex-sets">3×12</div></div>
+      <div class="exercise-row"><div><div class="ex-name">Shrugs</div><div class="ex-target">Traps</div></div><div class="ex-sets">3×15</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- LOG PAGE -->
+<div class="page" id="page-log">
+  <div class="stats-bar" id="statsBar">
+    <div class="stat-box"><div class="stat-num" id="statSessions">0</div><div class="stat-lbl">Sessions</div></div>
+    <div class="stat-box"><div class="stat-num" id="statExercises">0</div><div class="stat-lbl">Exercises</div></div>
+    <div class="stat-box"><div class="stat-num" id="statSets">0</div><div class="stat-lbl">Total Sets</div></div>
+  </div>
+
+  <div class="log-header">
+    <div class="log-title">Today's Session</div>
+    <button class="btn-primary" onclick="openModal()">+ Add</button>
+  </div>
+
+  <div id="todayLog"></div>
+</div>
+
+<!-- HISTORY PAGE -->
+<div class="page" id="page-history">
+  <p class="section-label">All Sessions</p>
+  <div id="historyLog"></div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-title">Log Exercise</div>
+
+    <div class="form-row">
+      <label class="form-label">Exercise</label>
+      <input class="form-input" id="exName" placeholder="e.g. Bench Press" list="exList">
+      <datalist id="exList">
+        <option value="Bench Press"><option value="Squat"><option value="Deadlift">
+        <option value="Pull Ups"><option value="Overhead Press"><option value="Barbell Row">
+        <option value="Incline Dumbbell Press"><option value="Leg Press"><option value="Bicep Curls">
+        <option value="Tricep Pushdown"><option value="Lateral Raises"><option value="Leg Curl">
+        <option value="Calf Raises"><option value="Cable Fly"><option value="Face Pulls">
+        <option value="Romanian Deadlift"><option value="Hammer Curls"><option value="Skull Crushers">
+      </datalist>
+    </div>
+
+    <div class="form-row">
+      <label class="form-label">Muscle Group</label>
+      <select class="form-select" id="muscleGroup">
+        <option value="">Select...</option>
+        <option>Chest</option><option>Back</option><option>Shoulders</option>
+        <option>Biceps</option><option>Triceps</option><option>Quads</option>
+        <option>Hamstrings</option><option>Calves</option><option>Glutes</option><option>Core</option>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <label class="form-label">Sets</label>
+      <div class="sets-grid" id="setsGrid">
+        <div class="set-input-group">
+          <div class="set-label">Set 1</div>
+          <div style="display:flex;gap:4px;align-items:center;justify-content:center">
+            <input class="set-input" style="width:40px" placeholder="0" type="number" min="0"> <span style="color:var(--muted);font-size:11px">kg</span>
+            <span style="color:var(--muted);font-size:11px">×</span>
+            <input class="set-input" style="width:30px" placeholder="0" type="number" min="0"> <span style="color:var(--muted);font-size:11px">r</span>
+          </div>
+        </div>
+      </div>
+      <button class="add-set-btn" onclick="addSet()">+ Add Set</button>
+    </div>
+
+    <div class="form-row">
+      <label class="form-label">Notes (optional)</label>
+      <input class="form-input" id="exNotes" placeholder="e.g. felt strong, increase next time">
+    </div>
+
+    <div class="form-actions">
+      <button class="btn-primary" style="flex:1" onclick="saveExercise()">Save</button>
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Date
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const now = new Date();
+  document.getElementById('todayDate').textContent = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]}`;
+
+  // Tab switching
+  function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', ['plan','log','history'][i] === tab));
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + tab).classList.add('active');
+    if (tab === 'log') renderToday();
+    if (tab === 'history') renderHistory();
+  }
+
+  // Toggle day
+  function toggleDay(header) {
+    const body = header.nextElementSibling;
+    const chevron = header.querySelector('.chevron');
+    body.classList.toggle('open');
+    chevron.classList.toggle('open');
+  }
+
+  // Storage
+  function getLogs() { try { return JSON.parse(localStorage.getItem('grindLogs') || '[]'); } catch { return []; } }
+  function saveLogs(logs) { localStorage.setItem('grindLogs', JSON.stringify(logs)); }
+
+  // Modal
+  function openModal() {
+    document.getElementById('modal').classList.add('open');
+    document.getElementById('exName').value = '';
+    document.getElementById('muscleGroup').value = '';
+    document.getElementById('exNotes').value = '';
+    document.getElementById('setsGrid').innerHTML = '';
+    addSet();
+  }
+
+  function closeModal() { document.getElementById('modal').classList.remove('open'); }
+
+  let setCount = 0;
+  function addSet() {
+    setCount++;
+    const grid = document.getElementById('setsGrid');
+    const div = document.createElement('div');
+    div.className = 'set-input-group';
+    div.innerHTML = `<div class="set-label">Set ${grid.children.length + 1}</div>
+      <div style="display:flex;gap:4px;align-items:center;justify-content:center">
+        <input class="set-input set-kg" style="width:40px" placeholder="0" type="number" min="0">
+        <span style="color:var(--muted);font-size:11px">kg</span>
+        <span style="color:var(--muted);font-size:11px">×</span>
+        <input class="set-input set-reps" style="width:30px" placeholder="0" type="number" min="0">
+        <span style="color:var(--muted);font-size:11px">r</span>
+      </div>`;
+    grid.appendChild(div);
+  }
+
+  function saveExercise() {
+    const name = document.getElementById('exName').value.trim();
+    if (!name) { alert('Enter exercise name'); return; }
+    const muscle = document.getElementById('muscleGroup').value;
+    const notes = document.getElementById('exNotes').value.trim();
+    const sets = [];
+    document.querySelectorAll('#setsGrid .set-input-group').forEach(group => {
+      const kg = group.querySelector('.set-kg')?.value || '0';
+      const reps = group.querySelector('.set-reps')?.value || '0';
+      if (reps > 0) sets.push({ kg: parseFloat(kg) || 0, reps: parseInt(reps) || 0 });
+    });
+    if (!sets.length) { alert('Add at least one set'); return; }
+
+    const logs = getLogs();
+    const today = new Date().toISOString().split('T')[0];
+    logs.push({ id: Date.now(), date: today, name, muscle, sets, notes });
+    saveLogs(logs);
+    closeModal();
+    renderToday();
+    updateStats();
+  }
+
+  function deleteEntry(id) {
+    const logs = getLogs().filter(l => l.id !== id);
+    saveLogs(logs);
+    renderToday();
+    renderHistory();
+    updateStats();
+  }
+
+  function renderToday() {
+    const today = new Date().toISOString().split('T')[0];
+    const logs = getLogs().filter(l => l.date === today);
+    const container = document.getElementById('todayLog');
+    if (!logs.length) {
+      container.innerHTML = `<div class="empty-state"><div class="empty-icon">🏋️</div>No exercises logged today.<br>Tap + Add to start.</div>`;
+      return;
+    }
+    container.innerHTML = logs.map(l => `
+      <div class="log-entry">
+        <div class="entry-top">
+          <div>
+            <div class="entry-exercise">${l.name}</div>
+            <div class="entry-date">${l.muscle || 'No muscle selected'}</div>
+          </div>
+          <button class="btn-danger" onclick="deleteEntry(${l.id})">Delete</button>
+        </div>
+        <div class="entry-sets">
+          ${l.sets.map((s,i) => `<div class="set-pill">Set ${i+1}: <span>${s.kg}kg × ${s.reps}</span></div>`).join('')}
+        </div>
+        ${l.notes ? `<div class="entry-notes">"${l.notes}"</div>` : ''}
+      </div>`).join('');
+    updateStats();
+  }
+
+  function renderHistory() {
+    const logs = getLogs().reverse();
+    const container = document.getElementById('historyLog');
+    if (!logs.length) {
+      container.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div>No history yet.<br>Start logging your workouts.</div>`;
+      return;
+    }
+    // Group by date
+    const grouped = {};
+    logs.forEach(l => { if (!grouped[l.date]) grouped[l.date] = []; grouped[l.date].push(l); });
+    container.innerHTML = Object.entries(grouped).map(([date, entries]) => `
+      <div style="margin-bottom:20px">
+        <p class="section-label">${formatDate(date)}</p>
+        ${entries.map(l => `
+          <div class="log-entry">
+            <div class="entry-top">
+              <div>
+                <div class="entry-exercise">${l.name}</div>
+                <div class="entry-date">${l.muscle || ''}</div>
+              </div>
+              <button class="btn-danger" onclick="deleteEntry(${l.id})">Delete</button>
+            </div>
+            <div class="entry-sets">
+              ${l.sets.map((s,i) => `<div class="set-pill">Set ${i+1}: <span>${s.kg}kg × ${s.reps}</span></div>`).join('')}
+            </div>
+            ${l.notes ? `<div class="entry-notes">"${l.notes}"</div>` : ''}
+          </div>`).join('')}
+      </div>`).join('');
+  }
+
+  function formatDate(dateStr) {
+    const d = new Date(dateStr + 'T00:00:00');
+    return `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+  }
+
+  function updateStats() {
+    const logs = getLogs();
+    const today = new Date().toISOString().split('T')[0];
+    const todayLogs = logs.filter(l => l.date === today);
+    const dates = [...new Set(logs.map(l => l.date))];
+    document.getElementById('statSessions').textContent = dates.length;
+    document.getElementById('statExercises').textContent = todayLogs.length;
+    document.getElementById('statSets').textContent = todayLogs.reduce((a,l) => a + l.sets.length, 0);
+  }
+
+  // Close modal on overlay click
+  document.getElementById('modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // Init
+  updateStats();
+</script>
+</body>
+</html>
